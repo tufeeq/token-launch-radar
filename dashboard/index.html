@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">TOKEN LAUNCH RADAR · make.fun token-radar-01</p>
+    <h1>Which protocols launch next — and what would the token be worth?</h1>
+    <p class="sub">Every protocol in the sealed DefiLlama snapshot that records no token, priced the way the market prices its already-launched peers. Implied values are model estimates, not predictions: no protocol here is promised a token.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Board controls">
+    <label>Search <input id="q" type="search" placeholder="name or slug"></label>
+    <label>Category <select id="cat"><option value="">All categories</option></select></label>
+    <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+    <label>Min launch score <span id="scoreVal">0</span><input id="score" type="range" min="0" max="100" value="0"></label>
+    <label class="check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+    <label>Sort
+      <select id="sort">
+        <option value="rank">Rank (implied value)</option>
+        <option value="score">Launch score</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7d growth</option>
+        <option value="age">Age</option>
+      </select>
+    </label>
+    <button id="csv" type="button">Export CSV</button>
+    <button id="reset" type="button">Reset filters</button>
+  </section>
+
+  <p class="count" id="count" role="status"></p>
+
+  <div class="layout">
+    <section class="board" aria-label="Ranked board">
+      <table id="board">
+        <thead><tr>
+          <th>#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">7d</th>
+          <th class="num">Implied value</th><th>Value band</th><th class="num">Launch score</th><th>Confidence</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden>No protocols match these filters. Loosen the launch-score floor or clear the search.</p>
+    </section>
+
+    <aside class="detail" id="detail" aria-label="Protocol detail">
+      <p class="hint">Select a protocol to see its valuation breakdown, peer context and farm plan.</p>
+    </aside>
+  </div>
+
+  <section class="panel" id="method">
+    <h2>How the implied value is computed</h2>
+    <p>The model prices a launch the way the market already prices launched peers, using only figures inside the sealed snapshot:</p>
+    <ol>
+      <li><strong>Peer multiple.</strong> Every protocol that records a token contributes its market-cap ÷ TVL multiple. Each category's median multiple prices its pre-token members; thin categories shrink toward the global median. Multiples are clamped to 0.05×–3.0×.</li>
+      <li><strong>Momentum factor.</strong> 7-day TVL growth, clamped to −50%…+100% and damped by 0.35, so a hot week lifts value without dominating it.</li>
+      <li><strong>Maturity factor.</strong> 0.75 rising to 1.0 across two years of tracked age: a protocol that has run for years without a token carries more launch weight than a newcomer.</li>
+      <li><strong>Breadth factor.</strong> +2% per extra chain, capped at +10%.</li>
+    </ol>
+    <p><strong>Implied value = TVL × peer multiple × momentum × maturity × breadth.</strong> The band uses the category's 25th/75th percentile multiples. The launch score (0–100) separately rates launch ripeness: age in the 6–30 month band, positive momentum, size, and tight peer pricing. Wrapped, staked, bridged and exchange products are excluded as launches of tokens that already trade; protocols whose record shows no token are described as recording none, which is not proof none exists.</p>
+    <h3>Model sandbox</h3>
+    <p>Move the sliders to re-price the whole board live. Ranks, bands and the detail view follow; the shipped board.json uses the defaults.</p>
+    <div class="sandbox">
+      <label>Growth weight <span id="gwVal"></span><input id="gw" type="range" min="0" max="1" step="0.05"></label>
+      <label>Maturity floor <span id="mfVal"></span><input id="mf" type="range" min="0.4" max="1" step="0.05"></label>
+      <label>Multiple cap <span id="mcVal"></span><input id="mc" type="range" min="0.5" max="5" step="0.25"></label>
+      <button id="sandboxReset" type="button">Restore model defaults</button>
+    </div>
+    <h3>Peer multiples by category (live protocols in the snapshot)</h3>
+    <div id="comps"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Already launched: the market's own prices</h2>
+    <p>These protocols record a token today, so the board does not rank them — they are the peer set the model prices from. Market cap ÷ TVL is the multiple each category median is built from.</p>
+    <div id="live"></div>
+  </section>
+
+  <footer>
+    <p id="foot"></p>
+    <p>Estimates only. Farming steps describe using a protocol as it exists today; they are not financial advice and no airdrop or token is promised. Verify contract addresses from official sources before signing anything.</p>
+  </footer>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
